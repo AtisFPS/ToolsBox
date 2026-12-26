@@ -46,17 +46,16 @@ function EchoToolsBox {
     Write-Host '                     $$ |\$$$$$$  |\$$$$$$  |$$ |$$$$$$$  |$$$$$$$  |\$$$$$$  |$$  /\$$\ '
     Write-Host '                     \__| \______/  \______/ \__|\_______/ \_______/  \______/ \__/  \__|'
     Write-Host ''
+    Write-Host ''
     Write-Host '--'
-    Write-Host 'Script mis a jour regulierement'
-    Write-Host 'Certaines fonction sont des scripts GitHub directement integrer'
-    Write-Host '----------------------------------------------------------------'
-    Write-Host 'Made by Atis'
+    Write-Host 'Certaines fonctions sont des scripts GitHub directement integrer dans cette tools box'
+    Write-Host '--------------------------------------------------------------------------------------'
+    Write-Host 'Made by Hugo SERRURE'
     Write-Host '--'
     Write-host 'Github : https://github.com/AtisFPS/ToolsBox'
-    Write-Host 'https://atis.poupli.net/'
+    Write-Host 'https://www.hserrure.fr/'
     Write-Host '--'
-    Write-Host 'Contact : atis@poupli.net'
-    Write-Host 'All right reserved'
+    Write-Host 'Contact : hserrure@poupli.net'
     Write-Host '--'
 }
 
@@ -82,6 +81,7 @@ function NouvelleFenetre($titre) {
     $form.Text = $titre
     $form.ClientSize = New-Object System.Drawing.Size(400, 650)
     $form.StartPosition = "CenterScreen"
+    $form.MinimumSize = New-Object System.Drawing.Size(360, 500)
 
     if (Test-Path "$temp/logo-tools.png") {
         $bitmap = New-Object System.Drawing.Bitmap "$temp/logo-tools.png"
@@ -92,13 +92,12 @@ function NouvelleFenetre($titre) {
         $form.BackgroundImageLayout = "Stretch"
     }
 
-    # Panneau qui empile les boutons de haut en bas
-    $panneau = New-Object System.Windows.Forms.FlowLayoutPanel
+    # Panneau qui repartit les boutons sur toute la fenetre
+    $panneau = New-Object System.Windows.Forms.TableLayoutPanel
     $panneau.Dock = "Fill"
-    $panneau.FlowDirection = "TopDown"
-    $panneau.WrapContents = $false
-    $panneau.AutoScroll = $true
-    $panneau.Padding = New-Object System.Windows.Forms.Padding(47, 20, 0, 0)
+    $panneau.ColumnCount = 1
+    [void]$panneau.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle("Percent", 100)))
+    $panneau.Padding = New-Object System.Windows.Forms.Padding(30, 20, 30, 20)
     $panneau.BackColor = [System.Drawing.Color]::Transparent
     $form.Controls.Add($panneau)
 
@@ -108,8 +107,8 @@ function NouvelleFenetre($titre) {
 function AjouterBouton($panneau, $texte, $action, $image) {
     $bouton = New-Object System.Windows.Forms.Button
     $bouton.Text = $texte
-    $bouton.Size = New-Object System.Drawing.Size(300, 35)
-    $bouton.Margin = New-Object System.Windows.Forms.Padding(0, 0, 0, 12)
+    $bouton.Dock = "Fill"
+    $bouton.Margin = New-Object System.Windows.Forms.Padding(0, 5, 0, 5)
     $bouton.BackColor = [System.Drawing.Color]::White
     $bouton.ForeColor = [System.Drawing.Color]::Black
     if ($image -and (Test-Path $image)) {
@@ -118,6 +117,16 @@ function AjouterBouton($panneau, $texte, $action, $image) {
     }
     $bouton.Add_Click($action)
     $panneau.Controls.Add($bouton)
+}
+
+# Donne la meme hauteur a chaque ligne : les boutons suivent la taille de la fenetre
+function AjusterLignes($panneau) {
+    $nombre = $panneau.Controls.Count
+    $panneau.RowCount = $nombre
+    $panneau.RowStyles.Clear()
+    for ($i = 0; $i -lt $nombre; $i++) {
+        [void]$panneau.RowStyles.Add((New-Object System.Windows.Forms.RowStyle("Percent", (100 / $nombre))))
+    }
 }
 
 function Win11CustomFunction {
@@ -130,6 +139,7 @@ function Win11CustomFunction {
     }
     AjouterBouton $panneau "Quitter" { $this.FindForm().Close() }
 
+    AjusterLignes $panneau
     [void]$form.ShowDialog()
 }
 
@@ -153,6 +163,7 @@ function FenetreGraphique {
     AjouterBouton $panneau "Quitter" { $this.FindForm().Close() }
 
     Write-Host "Boutons crees : $($panneau.Controls.Count)"
+    AjusterLignes $panneau
     [void]$form.ShowDialog()
 }
 
