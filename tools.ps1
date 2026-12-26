@@ -20,13 +20,11 @@ $cdnURL = "https://raw.githubusercontent.com/AtisFPS/WinTools/main/upload"
 #    Invoke-RestMethod -Uri $ScriptsPath | Invoke-Expression
 
 function TestCacheGraphique {
-    $fichiers = @("logo-tools.png", "background-tools.jpg")
-    foreach ($fichier in $fichiers) {
+    foreach ($fichier in "logo-tools.png", "background-tools.jpg", "banner-sanction.png") {
         $chemin = "$temp/$fichier"
         if (-not (Test-Path $chemin)) {
-            $wc = New-Object System.Net.WebClient
             try {
-                $wc.DownloadFile("$cdnURL/$fichier", $chemin)
+                (New-Object System.Net.WebClient).DownloadFile("$cdnURL/$fichier", $chemin)
             } catch {
                 Write-Host "Erreur lors du téléchargement de $fichier."
             }
@@ -48,16 +46,17 @@ function EchoToolsBox {
     Write-Host '                     $$ |\$$$$$$  |\$$$$$$  |$$ |$$$$$$$  |$$$$$$$  |\$$$$$$  |$$  /\$$\ '
     Write-Host '                     \__| \______/  \______/ \__|\_______/ \_______/  \______/ \__/  \__|'
     Write-Host ''
-    Write-Host ''
     Write-Host '--'
-    Write-Host 'Certaines fonctions sont des scripts GitHub directement integrer dans cette tools box'
-    Write-Host '--------------------------------------------------------------------------------------'
-    Write-Host 'Made by Hugo SERRURE'
+    Write-Host 'Script mis a jour regulierement'
+    Write-Host 'Certaines fonction sont des scripts GitHub directement integrer'
+    Write-Host '----------------------------------------------------------------'
+    Write-Host 'Made by Atis'
     Write-Host '--'
     Write-host 'Github : https://github.com/AtisFPS/ToolsBox'
-    Write-Host 'https://www.hserrure.fr/'
+    Write-Host 'https://atis.poupli.net/'
     Write-Host '--'
-    Write-Host 'Contact : hserrure@poupli.net'
+    Write-Host 'Contact : atis@poupli.net'
+    Write-Host 'All right reserved'
     Write-Host '--'
 }
 
@@ -78,14 +77,11 @@ function ResetSSHFunction {
     Remove-Item "$env:USERPROFILE\.ssh\known_hosts" -ErrorAction SilentlyContinue
 }
 
-# Cree une fenetre avec son panneau ; retourne les deux
 function NouvelleFenetre($titre) {
     $form = New-Object System.Windows.Forms.Form
     $form.Text = $titre
     $form.ClientSize = New-Object System.Drawing.Size(400, 650)
-    $form.MinimumSize = New-Object System.Drawing.Size(360, 450)
     $form.StartPosition = "CenterScreen"
-    $form.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::Dpi
 
     if (Test-Path "$temp/logo-tools.png") {
         $bitmap = New-Object System.Drawing.Bitmap "$temp/logo-tools.png"
@@ -96,63 +92,67 @@ function NouvelleFenetre($titre) {
         $form.BackgroundImageLayout = "Stretch"
     }
 
-    $layout = New-Object System.Windows.Forms.TableLayoutPanel
-    $layout.Dock = [System.Windows.Forms.DockStyle]::Fill
-    $layout.ColumnCount = 1
-    $layout.AutoScroll = $true
-    $layout.Padding = New-Object System.Windows.Forms.Padding(20)
-    $layout.BackColor = [System.Drawing.Color]::Transparent
-    [void]$layout.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 100)))
-    $form.Controls.Add($layout)
+    # Panneau qui empile les boutons de haut en bas
+    $panneau = New-Object System.Windows.Forms.FlowLayoutPanel
+    $panneau.Dock = "Fill"
+    $panneau.FlowDirection = "TopDown"
+    $panneau.WrapContents = $false
+    $panneau.AutoScroll = $true
+    $panneau.Padding = New-Object System.Windows.Forms.Padding(47, 20, 0, 0)
+    $panneau.BackColor = [System.Drawing.Color]::Transparent
+    $form.Controls.Add($panneau)
 
-    return $form, $layout
+    return $form, $panneau
 }
 
-# Ajoute un bouton dans le panneau
-function AjouterBouton($layout, $texte, $action) {
+function AjouterBouton($panneau, $texte, $action, $image) {
     $bouton = New-Object System.Windows.Forms.Button
     $bouton.Text = $texte
-    $bouton.Height = 30
-    $bouton.Anchor = "Left,Right"
-    $bouton.Margin = New-Object System.Windows.Forms.Padding(30, 7, 30, 8)
-    $bouton.UseVisualStyleBackColor = $true
+    $bouton.Size = New-Object System.Drawing.Size(300, 35)
+    $bouton.Margin = New-Object System.Windows.Forms.Padding(0, 0, 0, 12)
+    $bouton.BackColor = [System.Drawing.Color]::White
+    $bouton.ForeColor = [System.Drawing.Color]::Black
+    if ($image -and (Test-Path $image)) {
+        $bouton.BackgroundImage = [System.Drawing.Image]::FromFile($image)
+        $bouton.BackgroundImageLayout = "Stretch"
+    }
     $bouton.Add_Click($action)
-    $layout.Controls.Add($bouton)
+    $panneau.Controls.Add($bouton)
 }
 
 function Win11CustomFunction {
     TestCacheGraphique
-    $form, $layout = NouvelleFenetre "Windows 11 - Customisation"
+    $form, $panneau = NouvelleFenetre "Windows 11 - Customisation"
 
-    AjouterBouton $layout "Fond d'ecran - Poupli.net" { PoupliWPP }
-    AjouterBouton $layout "Retrouver l'ancien clic droit sous Win11" {
+    AjouterBouton $panneau "Fond d'ecran - Poupli.net" { PoupliWPP }
+    AjouterBouton $panneau "Retrouver l'ancien clic droit sous Win11" {
         reg add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /f /ve
     }
-    AjouterBouton $layout "Quitter" { $this.FindForm().Close() }
+    AjouterBouton $panneau "Quitter" { $this.FindForm().Close() }
 
     [void]$form.ShowDialog()
 }
 
 function FenetreGraphique {
     EchoToolsBox
-    $form, $layout = NouvelleFenetre "ToolsBox - Menu Principal"
+    $form, $panneau = NouvelleFenetre "ToolsBox - Menu Principal"
+    $banniere = "$temp/banner-sanction.png"
 
-    AjouterBouton $layout "Outils d'administration Windows" { UtilsFunction }
-    AjouterBouton $layout "Debloat Windows" { DebloatFunction }
-    AjouterBouton $layout "MultiInstall" { MultiInstall }
-    AjouterBouton $layout "Fix Erreur 2502 et 2503" { Fix25022503 }
-    AjouterBouton $layout "Customisation de Windows 11" { Win11CustomFunction }
-    AjouterBouton $layout "Reparer Windows" { RepairSystem }
-<#
-    AjouterBouton $layout "Lancer le script de sanction - BTS Rapide" {
+    AjouterBouton $panneau "Outils d'administration Windows" { UtilsFunction }
+    AjouterBouton $panneau "Debloat Windows" { DebloatFunction }
+    AjouterBouton $panneau "MultiInstall" { MultiInstall }
+    AjouterBouton $panneau "Fix Erreur 2502 et 2503" { Fix25022503 }
+    AjouterBouton $panneau "Customisation de Windows 11" { Win11CustomFunction }
+    AjouterBouton $panneau "Reparer Windows" { RepairSystem }
+    AjouterBouton $panneau "Lancer le script de sanction - BTS Rapide" {
         Invoke-RestMethod https://sanction.poupli.net/rapide.ps1 | Invoke-Expression
-    }
-    AjouterBouton $layout "Lancer le script de sanction - BTS Graphique" {
+    } $banniere
+    AjouterBouton $panneau "Lancer le script de sanction - BTS Graphique" {
         Invoke-RestMethod https://sanction.poupli.net/graphique.ps1 | Invoke-Expression
-    }
-#>
-    AjouterBouton $layout "Quitter" { $this.FindForm().Close() }
+    } $banniere
+    AjouterBouton $panneau "Quitter" { $this.FindForm().Close() }
 
+    Write-Host "Boutons crees : $($panneau.Controls.Count)"
     [void]$form.ShowDialog()
 }
 
