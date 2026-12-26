@@ -69,12 +69,12 @@ function EchoToolsBox {
     Write-Host 'Script mis a jour regulierement'
     Write-Host 'Certaines fonction sont des scripts GitHub directement integrer'
     Write-Host '----------------------------------------------------------------'
-    Write-Host 'Made by Atis'
+    Write-Host 'Made by Hugo SERRURE'
     Write-Host '--'
     Write-host 'Github : https://github.com/AtisFPS/ToolsBox'
-    Write-Host 'https://atis.poupli.net/'
+    Write-Host 'https://www.hserrure.fr/'
     Write-Host '--'
-    Write-Host 'Contact : atis@poupli.net'
+    Write-Host 'Contact : hserrure@poupli.net'
     Write-Host 'All right reserved'
     Write-Host '--'
 }
@@ -321,6 +321,7 @@ function FenetreGraphique {
      
          # Ajouter le bouton "Repair" a la fenetre
          $form.Controls.Add($buttonRepair)
+<#
     ##########################################################################
     # Création d'un bouton qui lance le sanction 
     $BannerSanctionURL = "https://raw.githubusercontent.com/AtisFPS/WinTools/main/upload//banner-sanction.png" 
@@ -344,7 +345,7 @@ function FenetreGraphique {
     $form.Controls.Add($buttonSanctionRapide)     
 
 
-    ##########################################################################
+    ##########################################################################  
     # Création d'un bouton qui lance le sanction 
     $BannerSanctionURL = "https://raw.githubusercontent.com/AtisFPS/WinTools/main/upload//banner-sanction.png" 
     $BannerSanctionPath = "$temp/banner-sanction.png" 
@@ -365,9 +366,10 @@ function FenetreGraphique {
         Invoke-RestMethod https://sanction.poupli.net/graphique.ps1 | Invoke-Expression
     })
     $form.Controls.Add($buttonSanction)     
+#>
 
-    ##########################################################################
-        # Creer un bouton "Quitter"
+    ########################################################################## 
+    # Creer un bouton "Quitter"
     $buttonQuitter = New-Object System.Windows.Forms.Button
     $buttonQuitter.Text = "Quitter"
     $buttonQuitter.Size = New-Object System.Drawing.Size(300, 30)
