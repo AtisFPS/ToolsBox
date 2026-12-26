@@ -6,47 +6,30 @@
 $host.UI.RawUI.WindowTitle = "ToolsBox - Powershell"
 
 Add-Type -AssemblyName PresentationFramework
+Add-Type -AssemblyName PresentationCore
 Add-Type -AssemblyName System.Windows.Forms
-Add-Type -AssemblyName 'System.Windows.Forms'
-Add-Type -AssemblyName 'System.Drawing'
+Add-Type -AssemblyName System.Drawing
 Import-Module -Name PowerShellGet
 Install-Module -Name WindowsDesktopBackground
-Add-Type -AssemblyName PresentationCore,PresentationFramework
 
 Clear-Host
 $temp = "$env:TEMP"
 $scriptURL = "https://raw.githubusercontent.com/AtisFPS/WinTools/main/scripts"
-$cdnURL = "https://raw.githubusercontent.com/AtisFPS/WinTools/main/upload/"
-$ScriptsPath = "$scriptURL/"
+$cdnURL = "https://raw.githubusercontent.com/AtisFPS/WinTools/main/upload"
 
 #    Invoke-RestMethod -Uri $ScriptsPath | Invoke-Expression
 
 function TestCacheGraphique {
-    $LogoUrl = "$cdnURL/logo-tools.png"
-    $LogoPath = "$temp/logo-tools.png"
-    $BackgroundURL = "$cdnURL/background-tools.jpg"
-    $BackgroundPath = "$temp/background-tools.jpg"
-
-    if (Test-Path $BannerSanctionPath) {
-        $buttonSanctionRapide.BackgroundImage = [System.Drawing.Image]::FromFile($BannerSanctionPath)
-    } else {
-        Write-Host "Erreur: Le fichier $BannerSanctionPath n'existe pas."
-    }
-
-    if (-not (Test-Path $BackgroundPath)) {
-        $wc = New-Object System.Net.WebClient
-        try {
-            $wc.DownloadFile($BackgroundURL, $BackgroundPath)
-        } catch {
-            Write-Host "Erreur lors du téléchargement du fond d'écran."
-        }
-    }
-    if (-not (Test-Path $LogoPath)) {
-        $wc = New-Object System.Net.WebClient
-        try {
-            $wc.DownloadFile($LogoUrl, $LogoPath)
-        } catch {
-            Write-Host "Erreur lors du téléchargement du fond d'écran."
+    $fichiers = @("logo-tools.png", "background-tools.jpg")
+    foreach ($fichier in $fichiers) {
+        $chemin = "$temp/$fichier"
+        if (-not (Test-Path $chemin)) {
+            $wc = New-Object System.Net.WebClient
+            try {
+                $wc.DownloadFile("$cdnURL/$fichier", $chemin)
+            } catch {
+                Write-Host "Erreur lors du téléchargement de $fichier."
+            }
         }
     }
 }
@@ -77,352 +60,101 @@ function EchoToolsBox {
     Write-Host 'Contact : hserrure@poupli.net'
     Write-Host '--'
 }
-function Fix25022503 {
-    $2502 = "$scriptURL/Fix2502-2503.ps1"
-    Invoke-RestMethod -Uri $2502 | Invoke-Expression
+
+function LancerScript($nom) {
+    Invoke-RestMethod -Uri "$scriptURL/$nom" | Invoke-Expression
 }
-function wppChanger {
-    $ScriptsPath = "$scriptURL/Change-Wallpaper.ps1"
-    Invoke-RestMethod -Uri $ScriptsPath | Invoke-Expression
-}
-function PoupliWPP {
-    $ScriptsPath = "$scriptURL/fond-poupli.net.ps1"
-    Invoke-RestMethod -Uri $ScriptsPath | Invoke-Expression
-}
-function IPtools {
-    $ScriptsPath = "$scriptURL/ip.ps1"
-    Invoke-RestMethod -Uri $ScriptsPath | Invoke-Expression
-}
-function RepairSystem {
-    $ScriptsPath = "$scriptURL/system-repair.ps1"
-    Invoke-RestMethod -Uri $ScriptsPath | Invoke-Expression
-}
-function firewallfun {
-    $ScriptsPath = "$scriptURL/firewall-status.ps1"
-    Invoke-RestMethod -Uri $ScriptsPath | Invoke-Expression
-}
-function MultiInstall {
-    $ScriptsPath = "$scriptURL/multi-install.ps1"
-    Invoke-RestMethod -Uri $ScriptsPath | Invoke-Expression
-}
+function Fix25022503     { LancerScript "Fix2502-2503.ps1" }
+function wppChanger      { LancerScript "Change-Wallpaper.ps1" }
+function PoupliWPP       { LancerScript "fond-poupli.net.ps1" }
+function IPtools         { LancerScript "ip.ps1" }
+function RepairSystem    { LancerScript "system-repair.ps1" }
+function firewallfun     { LancerScript "firewall-status.ps1" }
+function MultiInstall    { LancerScript "multi-install.ps1" }
+function DebloatFunction { LancerScript "debloat-menu.ps1" }
+function UtilsFunction   { LancerScript "utils-menu.ps1" }
+
 function ResetSSHFunction {
-    Set-Location $env:USERPROFILE
-    Set-Location .ssh
-    Remove-Item .\known_hosts
+    Remove-Item "$env:USERPROFILE\.ssh\known_hosts" -ErrorAction SilentlyContinue
 }
-function DebloatFunction {
-    $ScriptsPath = "$scriptURL/debloat-menu.ps1"
-    Invoke-RestMethod -Uri $ScriptsPath | Invoke-Expression
+
+# Cree une fenetre avec son panneau ; retourne les deux
+function NouvelleFenetre($titre) {
+    $form = New-Object System.Windows.Forms.Form
+    $form.Text = $titre
+    $form.ClientSize = New-Object System.Drawing.Size(400, 650)
+    $form.MinimumSize = New-Object System.Drawing.Size(360, 450)
+    $form.StartPosition = "CenterScreen"
+    $form.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::Dpi
+
+    if (Test-Path "$temp/logo-tools.png") {
+        $bitmap = New-Object System.Drawing.Bitmap "$temp/logo-tools.png"
+        $form.Icon = [System.Drawing.Icon]::FromHandle($bitmap.GetHicon())
+    }
+    if (Test-Path "$temp/background-tools.jpg") {
+        $form.BackgroundImage = [System.Drawing.Image]::FromFile("$temp/background-tools.jpg")
+        $form.BackgroundImageLayout = "Stretch"
+    }
+
+    $layout = New-Object System.Windows.Forms.TableLayoutPanel
+    $layout.Dock = [System.Windows.Forms.DockStyle]::Fill
+    $layout.ColumnCount = 1
+    $layout.AutoScroll = $true
+    $layout.Padding = New-Object System.Windows.Forms.Padding(20)
+    $layout.BackColor = [System.Drawing.Color]::Transparent
+    [void]$layout.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 100)))
+    $form.Controls.Add($layout)
+
+    return $form, $layout
 }
-function UtilsFunction {
-    $ScriptsPath = "$scriptURL/utils-menu.ps1"
-    Invoke-RestMethod -Uri $ScriptsPath | Invoke-Expression
+
+# Ajoute un bouton dans le panneau
+function AjouterBouton($layout, $texte, $action) {
+    $bouton = New-Object System.Windows.Forms.Button
+    $bouton.Text = $texte
+    $bouton.Height = 30
+    $bouton.Anchor = "Left,Right"
+    $bouton.Margin = New-Object System.Windows.Forms.Padding(30, 7, 30, 8)
+    $bouton.UseVisualStyleBackColor = $true
+    $bouton.Add_Click($action)
+    $layout.Controls.Add($bouton)
 }
 
 function Win11CustomFunction {
-    # Telecharger et definir le logo comme icone
-    $LogoUrl = "$cdnURL/logo-tools.png"
-    $LogoPath = "$temp/logo-tools.png"
+    TestCacheGraphique
+    $form, $layout = NouvelleFenetre "Windows 11 - Customisation"
 
-    # Verifier si le fichier existe deja
-    if (-not (Test-Path $LogoPath)) {
-        # Telecharger le fichier
-        $wc = New-Object System.Net.WebClient
-        $wc.DownloadFile($LogoUrl, $LogoPath)
-        Write-Host "Logo telecharger depuis : $LogoUrl"
-    } else {
-        Write-Output "Logo deja existant ici : $LogoPath"
-    }
-
-    # Telecharger et definir l'image comme fond d ecran
-    $BackgroundURL = "$cdnURL/background-tools.jpg"
-    $BackgroundPath = "$temp/background-tools.jpg"
-
-    # Verifier si le fichier existe deja
-    if (-not (Test-Path $BackgroundPath)) {
-        # Telecharger le fichier
-        $wc = New-Object System.Net.WebClient
-        $wc.DownloadFile($BackgroundURL, $BackgroundPath)
-        Write-Host "Fond telecharger depuis : $BackgroundURL"
-    } else {
-        Write-Output "Fond deja existant ici : $BackgroundPath"
-    }
-
-    EchoToolsBox
-    #############################################################
-    #               Menu Principal                              #
-    #############################################################
-
-    $form = New-Object System.Windows.Forms.Form
-    $form.Text = "Windows 11 - Customisation"
-    $form.Size = New-Object System.Drawing.Size(400, 650)
-    # Defini le logo comme icone de la fenetre
-    $form.Icon = [System.Drawing.Icon]::FromHandle((New-Object System.Drawing.Bitmap $LogoPath).GetHicon())
-    # Defini le fond d ecran de la fenetre
-    $form.BackgroundImage = [System.Drawing.Image]::FromFile($BackgroundPath)
-    $form.BackgroundImageLayout = "Stretch"
-    $form.StartPosition = "CenterScreen"
-
-    $form.ClientSize = New-Object System.Drawing.Size(400, 650)
-    $form.MinimumSize = New-Object System.Drawing.Size(360, 450)
-    $form.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::Dpi
-
-    $layout = New-Object System.Windows.Forms.TableLayoutPanel
-    $layout.Dock = [System.Windows.Forms.DockStyle]::Fill
-    $layout.ColumnCount = 1
-    $layout.RowCount = 7
-    $layout.AutoScroll = $true
-    $layout.Padding = New-Object System.Windows.Forms.Padding(20)
-
-    for ($i = 0; $i -lt 7; $i++) {
-        $layout.RowStyles.Add(
-            (New-Object System.Windows.Forms.RowStyle(
-                [System.Windows.Forms.SizeType]::Absolute, 45
-            ))
-        )
-    }
-
-    $form.Controls.Add($layout)
-    ##########################################################################
-
-    # Creer un bouton "Fond d'ecran Poupli.net"
-    $buttonQuitter = New-Object System.Windows.Forms.Button
-    $buttonQuitter.Text = "Fond d'ecran - Poupli.net "
-    $buttonQuitter.Size = New-Object System.Drawing.Size(300, 30)
-    $buttonQuitter.Location = New-Object System.Drawing.Point(50, 20)
-    $buttonQuitter.Add_Click({
-        PoupliWPP
-    })
-
-    # Ajouter le bouton "Quitter" a la fenetre
-    $form.Controls.Add($buttonQuitter)
-
-    ##########################################################################
-
-    # OLD Right Click
-    $buttonBetterRightClick = New-Object System.Windows.Forms.Button
-    $buttonBetterRightClick.Text = "Retrouver l'ancien clic droit sous Win11 "
-    $buttonBetterRightClick.Size = New-Object System.Drawing.Size(300, 30)
-    $buttonBetterRightClick.Location = New-Object System.Drawing.Point(50, 70)
-    $buttonBetterRightClick.Add_Click({
+    AjouterBouton $layout "Fond d'ecran - Poupli.net" { PoupliWPP }
+    AjouterBouton $layout "Retrouver l'ancien clic droit sous Win11" {
         reg add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /f /ve
-    })
-    $form.Controls.Add($buttonBetterRightClick)
+    }
+    AjouterBouton $layout "Quitter" { $this.FindForm().Close() }
 
-    ##########################################################################
-    ##########################################################################
-    ##########################################################################
-    ##########################################################################
-
-    # Creer un bouton "Quitter"
-    $buttonQuitter = New-Object System.Windows.Forms.Button
-    $buttonQuitter.Text = "Quitter"
-    $buttonQuitter.Size = New-Object System.Drawing.Size(300, 30)
-    $buttonQuitter.Location = New-Object System.Drawing.Point(50, 570)
-    $buttonQuitter.Add_Click({
-        $form.Close()
-    })
-
-    # Ajouter le bouton "Quitter" a la fenetre
-    $form.Controls.Add($buttonQuitter)
-    # Afficher la fenetre
-    $form.ShowDialog()
+    [void]$form.ShowDialog()
 }
 
 function FenetreGraphique {
-
-    # Telecharger et definir le logo comme icone
-    $LogoUrl = "$cdnURL/logo-tools.png"
-    $LogoPath = "$temp//logo-tools.png"
-
-    # Verifier si le fichier existe deja
-    if (-not (Test-Path $LogoPath)) {
-        # Telecharger le fichier
-        $wc = New-Object System.Net.WebClient
-        $wc.DownloadFile($LogoUrl, $LogoPath)
-        Write-Host "Logo telecharger depuis : $LogoUrl"
-    } else {
-        Write-Output "Logo deja existant ici : $LogoPath"
-    }
-
-    # Telecharger et definir l'image comme fond d ecran
-    $BackgroundURL = "$cdnURL/background-tools.jpg"
-    $BackgroundPath = "$temp//background-tools.jpg"
-
-    # Verifier si le fichier existe deja
-    if (-not (Test-Path $BackgroundPath)) {
-        # Telecharger le fichier
-        $wc = New-Object System.Net.WebClient
-        $wc.DownloadFile($BackgroundURL, $BackgroundPath)
-        Write-Host "Fond telecharger depuis : $BackgroundURL"
-    } else {
-        Write-Output "Fond deja existant ici : $BackgroundPath"
-    }
     EchoToolsBox
-    #############################################################
-    #               Menu Principal                              #
-    #############################################################
+    $form, $layout = NouvelleFenetre "ToolsBox - Menu Principal"
 
-    $form = New-Object System.Windows.Forms.Form
-    $form.Text = "ToolsBox - Menu Principal"
-    $form.Size = New-Object System.Drawing.Size(400, 650)
-    # Defini le logo comme icone de la fenetre
-    $form.Icon = [System.Drawing.Icon]::FromHandle((New-Object System.Drawing.Bitmap $LogoPath).GetHicon())
-    # Defini le fond d ecran de la fenetre
-    $form.BackgroundImage = [System.Drawing.Image]::FromFile($BackgroundPath)
-    $form.BackgroundImageLayout = "Stretch"
-    $form.StartPosition = "CenterScreen"
-
-    $form.ClientSize = New-Object System.Drawing.Size(400, 650)
-    $form.MinimumSize = New-Object System.Drawing.Size(360, 450)
-    $form.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::Dpi
-
-    $layout = New-Object System.Windows.Forms.TableLayoutPanel
-    $layout.Dock = [System.Windows.Forms.DockStyle]::Fill
-    $layout.ColumnCount = 1
-    $layout.RowCount = 7
-    $layout.AutoScroll = $true
-    $layout.Padding = New-Object System.Windows.Forms.Padding(20)
-
-    for ($i = 0; $i -lt 7; $i++) {
-        $layout.RowStyles.Add(
-            (New-Object System.Windows.Forms.RowStyle(
-                [System.Windows.Forms.SizeType]::Absolute, 45
-            ))
-        )
-    }
-
-    $form.Controls.Add($layout)
-    ##########################################################################
-    # Affiche le panneau de configuration
-    $buttonOutils = New-Object System.Windows.Forms.Button
-    $buttonOutils.Text = "Outils d'administration Windows "
-    $buttonOutils.Size = New-Object System.Drawing.Size(300, 30)
-    $buttonOutils.Location = New-Object System.Drawing.Point(50, 20)
-    $buttonOutils.Add_Click({
-        UtilsFunction
-    })
-    $form.Controls.Add($buttonOutils)
-    ##########################################################################
-    # Debloat Windows
-    $buttonDebloat = New-Object System.Windows.Forms.Button
-    $buttonDebloat.Text = "Debloat Windows"
-    $buttonDebloat.Size = New-Object System.Drawing.Size(300, 30)
-    $buttonDebloat.Location = New-Object System.Drawing.Point(50, 70)
-    $buttonDebloat.Add_Click({
-        DebloatFunction
-    })
-    $form.Controls.Add($buttonDebloat)
-    ##########################################################################    
-
-    # Liste d'application possible d'installer
-    $buttonMultistall = New-Object System.Windows.Forms.Button
-    $buttonMultistall.Text = "MultiInstall"
-    $buttonMultistall.Size = New-Object System.Drawing.Size(300, 30)
-    $buttonMultistall.Location = New-Object System.Drawing.Point(50, 120)
-    $buttonMultistall.Add_Click({
-        MultiInstall
-    })
-    $form.Controls.Add($buttonMultistall)
-    ######################################################################
-    # Fix l'erreur 2502 et 2503
-    $buttonFixErr = New-Object System.Windows.Forms.Button
-    $buttonFixErr.Text = "Fix Erreur 2502 et 2503"
-    $buttonFixErr.Size = New-Object System.Drawing.Size(300, 30)
-    $buttonFixErr.Location = New-Object System.Drawing.Point(50, 170)
-    $buttonFixErr.Add_Click({
-        Fix25022503
-    })
-    $form.Controls.Add($buttonFixErr)
-
-    ##########################################################################
-    # Création d'un bouton qui lance le sanction
-    $buttonCustom = New-Object System.Windows.Forms.Button
-    $buttonCustom.Text = "Customisation de Windows 11"
-    $buttonCustom.Size = New-Object System.Drawing.Size(300, 30)
-    $buttonCustom.Location = New-Object System.Drawing.Point(50, 220)
-    $buttonCustom.Add_Click({
-        Win11CustomFunction
-    })
-    EchoToolsBox
-    $form.Controls.Add($buttonCustom)
-    ##########################################################################
-
-    # Creer un bouton de reparation Windows
-    $buttonRepair = New-Object System.Windows.Forms.Button
-    $buttonRepair.Text = "Reparer Windows"
-    $buttonRepair.Size = New-Object System.Drawing.Size(300, 30)
-    $buttonRepair.Location = New-Object System.Drawing.Point(50, 270)
-    $buttonRepair.Add_Click({
-        RepairSystem
-    })
-
-    # Ajouter le bouton "Repair" a la fenetre
-    $form.Controls.Add($buttonRepair)
+    AjouterBouton $layout "Outils d'administration Windows" { UtilsFunction }
+    AjouterBouton $layout "Debloat Windows" { DebloatFunction }
+    AjouterBouton $layout "MultiInstall" { MultiInstall }
+    AjouterBouton $layout "Fix Erreur 2502 et 2503" { Fix25022503 }
+    AjouterBouton $layout "Customisation de Windows 11" { Win11CustomFunction }
+    AjouterBouton $layout "Reparer Windows" { RepairSystem }
 <#
-    ##########################################################################
-    # Création d'un bouton qui lance le sanction
-    $BannerSanctionURL = "https://raw.githubusercontent.com/AtisFPS/WinTools/main/upload//banner-sanction.png"
-    $BannerSanctionPath = "$temp/banner-sanction.png"
-    if (-not (Test-Path $BannerSanctionPath)) {
-        $wc = New-Object System.Net.WebClient
-        $wc.DownloadFile($BannerSanctionURL, $BannerSanctionPath)
-    }
-
-    $buttonSanctionRapide = New-Object System.Windows.Forms.Button
-    $buttonSanctionRapide.Text = "Lancer le script de sanction - BTS Rapide"
-    $buttonSanctionRapide.Size = New-Object System.Drawing.Size(300, 30)
-    $buttonSanctionRapide.Location = New-Object System.Drawing.Point(50, 470)
-
-    $buttonSanctionRapide.BackgroundImage = [System.Drawing.Image]::FromFile($BannerSanctionPath)
-    $buttonSanctionRapide.BackgroundImageLayout = "Stretch"
-
-    $buttonSanctionRapide.Add_Click({
+    AjouterBouton $layout "Lancer le script de sanction - BTS Rapide" {
         Invoke-RestMethod https://sanction.poupli.net/rapide.ps1 | Invoke-Expression
-    })
-    $form.Controls.Add($buttonSanctionRapide)
-
-
-    ##########################################################################  
-    # Création d'un bouton qui lance le sanction
-    $BannerSanctionURL = "https://raw.githubusercontent.com/AtisFPS/WinTools/main/upload//banner-sanction.png"
-    $BannerSanctionPath = "$temp/banner-sanction.png"
-    if (-not (Test-Path $BannerSanctionPath)) {
-        $wc = New-Object System.Net.WebClient
-        $wc.DownloadFile($BannerSanctionURL, $BannerSanctionPath)
     }
-
-    $buttonSanction = New-Object System.Windows.Forms.Button
-    $buttonSanction.Text = "Lancer le script de sanction - BTS Graphique"
-    $buttonSanction.Size = New-Object System.Drawing.Size(300, 30)
-    $buttonSanction.Location = New-Object System.Drawing.Point(50, 520)
-
-    $buttonSanction.BackgroundImage = [System.Drawing.Image]::FromFile($BannerSanctionPath)
-    $buttonSanction.BackgroundImageLayout = "Stretch"
-
-    $buttonSanction.Add_Click({
+    AjouterBouton $layout "Lancer le script de sanction - BTS Graphique" {
         Invoke-RestMethod https://sanction.poupli.net/graphique.ps1 | Invoke-Expression
-    })
-    $form.Controls.Add($buttonSanction)
+    }
 #>
+    AjouterBouton $layout "Quitter" { $this.FindForm().Close() }
 
-    ########################################################################## 
-    # Creer un bouton "Quitter"
-    $buttonQuitter = New-Object System.Windows.Forms.Button
-    $buttonQuitter.Text = "Quitter"
-    $buttonQuitter.Size = New-Object System.Drawing.Size(300, 30)
-    $buttonQuitter.Location = New-Object System.Drawing.Point(50, 570)
-    $buttonQuitter.Add_Click({
-        $form.Close()
-    })
-
-    # Ajouter le bouton "Quitter" a la fenetre
-    $form.Controls.Add($buttonQuitter)
-
-    ##########################################################################
-
-    # Afficher la fenetre
-    $form.ShowDialog()
+    [void]$form.ShowDialog()
 }
+
 TestCacheGraphique
 FenetreGraphique
