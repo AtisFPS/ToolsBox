@@ -154,16 +154,9 @@ function FenetreGraphique {
     AjouterBouton $panneau "Fix Erreur 2502 et 2503" { Fix25022503 }
     AjouterBouton $panneau "Customisation de Windows 11" { Win11CustomFunction }
     AjouterBouton $panneau "Reparer Windows" { RepairSystem }
-    <#AjouterBouton $panneau "Lancer le script de sanction - BTS Rapide" {
-        Invoke-RestMethod https://sanction.poupli.net/rapide.ps1 | Invoke-Expression
-    } $banniere
-    AjouterBouton $panneau "Lancer le script de sanction - BTS Graphique" {
-        Invoke-RestMethod https://sanction.poupli.net/graphique.ps1 | Invoke-Expression
-    } $banniere
-    #>
     AjouterBouton $panneau "Quitter" { $this.FindForm().Close() }
 
-    Write-Host "Boutons crees : $($panneau.Controls.Count)"
+    #Write-Host "Boutons crees : $($panneau.Controls.Count)"
     AjusterLignes $panneau
     [void]$form.ShowDialog()
 }
